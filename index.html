@@ -268,15 +268,15 @@ const stretchM=mesh(stretchGeo,mochiM);stretchM.visible=false;
 function stretchTo(a,b,w=1){const d=V().subVectors(b,a),len=d.length();stretchM.position.copy(a).addScaledVector(d,.5);stretchM.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());stretchM.scale.set(w,len,w);stretchM.visible=true}
 
 /* ───── 二人組 ───── */
-const skin=mat({color:0xf2b98c,roughness:.6}),ink=mat({color:0x1b1210,roughness:.4}),white=mat({color:0xf6f3ec,roughness:.9}),cheek=mat({color:0xf07868,roughness:.8});
-function face(head,r,brow){
-  const eyes=[],brows=[];
-  for(const s of [-1,1]){eyes.push(ball(r*.1,ink,s*r*.34,r*.08,r*.91,head,1,1.15,.6));
-    const b=box(r*.34,r*brow,r*.08,ink,s*r*.34,r*.32,r*.9,head);b.rotation.z=-s*.12;brows.push(b);
-    ball(r*.17,cheek,s*r*.56,-r*.18,r*.76,head,1,.7,.4)}
-  ball(r*.11,mat({color:0xe8a176}),0,-r*.08,r*.99,head);
-  const mouth=ball(r*.2,mat({color:0x6e1418}),0,-r*.42,r*.86,head,1.2,.7,.45);
-  return {eyes,brows,mouth};
+const feltTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.35)':'rgba(255,255,255,.35)';g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}},3,2);feltTex.colorSpace=THREE.NoColorSpace;
+const BODY=0xfbe293;
+const skin=mat({color:BODY,roughness:.95,bumpMap:feltTex,bumpScale:.6,emissive:0x5a4210,emissiveIntensity:.75}),ink=mat({color:0x1b1210,roughness:.4}),white=mat({color:0xf6f3ec,roughness:.9}),
+  bead=mat({color:0x120d0c,roughness:.12,metalness:.25}),noseM=mat({color:0xd8261c,roughness:.3,emissive:0x3a0400});
+function face(head,r){
+  const eyes=[-1,1].map(s=>ball(r*.135,bead,s*r*.43,r*.03,r*.93,head,1,1,.7));
+  ball(r*.14,noseM,0,-r*.08,r*1.0,head);
+  const mouth=group(0,-r*.35,r*.945,head);mesh(new THREE.CapsuleGeometry(r*.043,r*.17,4,10),bead,0,0,0,mouth).rotation.z=PI/2;
+  return {eyes,mouth};
 }
 /* 搗き手：だいふく */
 const daifuku=group(2.25,0,0),dBody=group(0,0,0,daifuku);
@@ -287,36 +287,35 @@ const daifuku=group(2.25,0,0),dBody=group(0,0,0,daifuku);
   mesh(new THREE.TorusGeometry(.68,.075,10,40),obi,0,1.37,0,dBody).rotation.x=PI/2;
   for(const s of [-1,1])limb(V(s*.3,2.45,.42),V(s*.04,1.5,.73),.055,white,dBody);
 }
-const dHead=group(0,2.98,0,dBody);ball(.5,skin,0,0,0,dHead,1.05,.98,1);
-const dFace=face(dHead,.5,.13);
-for(const s of [-1,1]){const m=limb(V(0,-.12,.51),V(s*.22,-.17,.46),.042,ink,dHead);m.castShadow=false;ball(.11,skin,s*.53,0,0,dHead,.6,1,.8)}
-{const h=mesh(new THREE.TorusGeometry(.478,.085,12,48),mat({map:hachiTex}),0,.27,0,dHead);h.rotation.x=PI/2-.12;
-  for(const s of [-1,1]){const t=mesh(new THREE.ConeGeometry(.09,.36,8),white,-.43,.38+s*.08,.08,dHead);t.rotation.z=1.1+s*.4}}
+const dHead=group(.15,3.08,-.1,dBody);ball(.58,skin,0,0,0,dHead,1.12,1,1);dHead.rotation.y=.22;
+const dFace=face(dHead,.58);
+{const h=mesh(new THREE.TorusGeometry(.535,.085,12,48),mat({map:hachiTex}),0,.3,0,dHead);h.rotation.x=PI/2-.12;h.scale.x=1.09;
+  for(const s of [-1,1]){const t=mesh(new THREE.ConeGeometry(.09,.36,8),white,-.55,.42+s*.08,.08,dHead);t.rotation.z=1.1+s*.4}}
 /* 杵と腕（肩を軸に振る） */
 const STRIKE=Math.atan2(-.65,-1.85),KLEN=1.96;
-const swing=group(1.72,2.45,.34),aim=group(0,0,0,swing);aim.rotation.z=STRIKE;
+const swing=group(1.72,2.45,.5),aim=group(0,0,0,swing);aim.rotation.z=STRIKE;
 let kineHead;
 {const handle=cyl(.075,.075,1.9,woodM,1.02,0,0,aim,12);handle.rotation.z=PI/2;
   kineHead=group(KLEN,0,0,aim);cyl(.27,.27,.92,woodM,0,0,0,kineHead,24);for(const y of [-.46,.46])cyl(.285,.285,.07,mat({color:0xc99a66}),0,y,0,kineHead,24);
   const sleeve=mat({color:0x1f2f6b,roughness:.9});
-  limb(V(-.02,0,.3),V(.42,-.02,.2),.19,sleeve,aim);limb(V(.42,-.02,.2),V(.72,0,.08),.11,skin,aim);ball(.14,skin,.76,0,.04,aim);
-  limb(V(-.02,0,-.3),V(.6,-.04,-.24),.19,sleeve,aim);limb(V(.6,-.04,-.24),V(1.08,0,-.08),.11,skin,aim);ball(.14,skin,1.12,0,-.04,aim)}
+  limb(V(-.02,0,.3),V(.42,-.02,.2),.19,sleeve,aim);limb(V(.42,-.02,.2),V(.72,0,.08),.14,skin,aim);ball(.175,skin,.78,0,.04,aim);
+  limb(V(-.02,0,-.3),V(.6,-.04,-.24),.19,sleeve,aim);limb(V(.6,-.04,-.24),V(1.08,0,-.08),.14,skin,aim);ball(.175,skin,1.14,0,-.04,aim)}
 /* 返し手：黄粉 */
 const kinako=group(-1.72,0,.05),kBody=group(0,0,0,kinako);
 {const happi=mat({color:0xd99a1c,roughness:.9}),mompe=mat({color:0x35304a});
   for(const s of [-1,1]){limb(V(-.12,.62,s*.2),V(.34,.22,s*.3),.16,mompe,kBody);limb(V(.34,.16,s*.3),V(-.36,.14,s*.26),.12,mompe,kBody)}
   limb(V(-.08,.72,0),V(.08,1.42,0),.33,happi,kBody);mesh(new THREE.TorusGeometry(.33,.055,8,32),mat({color:0x5a3410}),-.04,.84,0,kBody).rotation.x=PI/2;
   for(const s of [-1,1])limb(V(.22,1.62,s*.2),V(.38,.95,s*.04),.04,white,kBody);
-  limb(V(.02,1.45,-.34),V(.42,.8,-.3),.11,happi,kBody);ball(.11,skin,.46,.76,-.29,kBody)}
-const kHead=group(.14,2.08,0,kBody);ball(.4,skin,0,0,0,kHead,.95,1.02,.95);kHead.rotation.y=.78;
-const kFace=face(kHead,.4,.07);
-for(const s of [-1,1])mesh(new THREE.TorusGeometry(.105,.018,8,24),ink,s*.14,.035,.385,kHead).castShadow=false;
-box(.08,.018,.018,ink,0,.05,.4,kHead);
-{const cap=mesh(new THREE.SphereGeometry(.425,28,14,0,TAU,0,PI*.42),mat({map:dotsTex,side:THREE.DoubleSide}),0,.02,-.02,kHead);cap.rotation.x=-.22;
-  ball(.1,mat({map:dotsTex}),0,-.02,-.42,kHead);for(const s of [-1,1]){const t=mesh(new THREE.ConeGeometry(.08,.34,8),mat({map:dotsTex}),s*.12,-.18,-.44,kHead);t.rotation.z=s*.5+PI}}
+  limb(V(.02,1.45,-.34),V(.42,.8,-.3),.11,happi,kBody);ball(.14,skin,.46,.76,-.29,kBody)}
+const kHead=group(.14,2.12,0,kBody);ball(.49,skin,0,0,0,kHead,1.12,1,1);kHead.rotation.y=.62;
+const kFace=face(kHead,.49);
+for(const s of [-1,1])mesh(new THREE.TorusGeometry(.112,.014,8,28),ink,s*.212,.015,.535,kHead).castShadow=false;
+box(.2,.016,.016,ink,0,.075,.545,kHead);
+{const cap=mesh(new THREE.SphereGeometry(.515,28,14,0,TAU,0,PI*.4),mat({map:dotsTex,side:THREE.DoubleSide}),0,.03,-.02,kHead);cap.rotation.x=-.24;cap.scale.x=1.12;
+  ball(.11,mat({map:dotsTex}),0,0,-.52,kHead);for(const s of [-1,1]){const t=mesh(new THREE.ConeGeometry(.09,.38,8),mat({map:dotsTex}),s*.14,-.18,-.54,kHead);t.rotation.z=s*.5+PI}}
 const kArm=group(-1.5,1.52,.42);
-limb(V(0,0,0),V(.62,.02,0),.13,mat({color:0xd99a1c,roughness:.9}),kArm);limb(V(.62,.02,0),V(1.18,0,-.08),.085,skin,kArm);
-const handM=mat({color:0xf2b98c,roughness:.6});ball(.14,handM,1.28,0,-.1,kArm,1.25,.6,1.1);
+limb(V(0,0,0),V(.62,.02,0),.13,mat({color:0xd99a1c,roughness:.9}),kArm);limb(V(.62,.02,0),V(1.18,0,-.08),.12,skin,kArm);
+const handM=skin.clone();ball(.17,handM,1.28,0,-.1,kArm,1.2,.75,1.1);
 
 /* ───── 盛り上がりの出し物 ───── */
 const shishi=group(-3.1,0,-3.4);
@@ -601,7 +600,7 @@ function drawFx(T,dt){
       else token(laneX[n.side],y,n.side,R,a)}
   }
   if(!launching||clock-G.launch<.6){
-    const heads=[project(2.2,3.95,0),project(-1.6,2.85,0)];
+    const heads=[project(2.2,4.05,0),project(-1.6,3.02,0)];
     G.say.forEach((s,i)=>{if(s&&clock<s.until&&heads[i].ok)bubble(s.text,heads[i].x,heads[i].y,clock-s.at)});
   }
 }
@@ -653,20 +652,21 @@ function update(dt){
   let raise=sp<.05?Math.max(0,1-sp/.04)*.6:up;
   if(G.state==='title'){const c=(clock*.75)%2;raise=c<1?smooth(c*1.6):1-smooth((c-1.75)*6)}
   if(G.poster)raise=1;
-  swing.rotation.z=-2.17*raise;
+  swing.rotation.z=-1.72*raise;
   const sk=clock-G.kAt,reach=sk<.05?sk/.05:sk<.14?1:Math.max(0,1-(sk-.14)/.16);
   let rc=reach;if(G.state==='title'){const c=(clock*.75)%2;rc=c>1.1&&c<1.55?Math.sin((c-1.1)/.45*PI):0}
   const ou=clock-G.ouchAt,hurt=ou<.9;
   kArm.rotation.z=hurt?.75+Math.sin(ou*42)*.3*(1-ou):lerp(-.95,-.3,rc);
   if(G.poster)kArm.rotation.z=1.15;
   kArm.position.x=-1.5+rc*.2;
-  handM.color.set(hurt?0xff5a48:0xf2b98c);handM.emissive.set(hurt?0x5a0800:0);
+  handM.color.set(hurt?0xff5a48:BODY);handM.emissive.set(hurt?0x5a0800:0x5a4210);
   kBody.position.y=hurt?Math.abs(Math.sin(ou*9))*.55*(1-ou/.9):F*pulse*.08;kBody.rotation.z=-rc*.14;
   const stm=clock-G.stumbleAt;
   dBody.position.y=Math.max(0,1-sp/.12)*-.1+F*pulse*.07;dBody.rotation.z=(sp<.16?.13:-.05*raise)+(stm<.5?Math.sin(stm*26)*.16*(1-stm*2):0);
   kHead.rotation.z=Math.sin(clock*(F>.5?9:1.4))*(.04+F*.1);dHead.rotation.z=-kHead.rotation.z*.7;
-  dFace.mouth.scale.set(1.2,.5+F*.55+(sp<.2?.5:0),.45);kFace.mouth.scale.set(hurt?1:1.2,hurt?1.4:.5+F*.55,.45);
-  for(const e of [...dFace.eyes,...kFace.eyes])e.scale.y=F>.6&&!hurt?.35:1.15;
+  const shout=sp<.16;dFace.mouth.scale.set(shout?.75:1,shout?2.1:1,1);
+  kFace.mouth.scale.set(hurt?.55:sk<.16?.75:1,hurt?3:sk<.16?2.1:1,1);
+  const blink=(clock%3.7)<.12;for(const e of dFace.eyes)e.scale.y=blink?.15:1;for(const e of kFace.eyes)e.scale.y=(clock+1.6)%4.3<.12?.15:1;
 
   /* 餅 */
   mochiSq*=Math.pow(.0006,dt);mochiSpin*=Math.pow(.02,dt);
@@ -676,8 +676,8 @@ function update(dt){
   if(!G.launch){mochi.position.y=1.14+hop;mochi.rotation.x=hop?smooth(sp/.34)*TAU:0}
   /* のび～る */
   if(G.poster||(!G.launch&&F>.5&&playing&&sp>.09&&sp<.3)){
-    const a=aim.rotation.z+swing.rotation.z,end=V(1.72+Math.cos(a)*KLEN,2.45+Math.sin(a)*KLEN-.2,.34);
-    if(G.poster){mochi.scale.set(1,.46,1);end.set(1.95,4.05,.34)}
+    const a=aim.rotation.z+swing.rotation.z,end=V(1.72+Math.cos(a)*KLEN,2.45+Math.sin(a)*KLEN-.2,.5);
+    if(G.poster){mochi.scale.set(1,.46,1);end.set(1.42,4.08,.5)}
     stretchTo(V(0,1.2,.05),end,G.poster?1.15:1-(sp-.09)*3.6);
   }else stretchM.visible=false;
 
